@@ -146,6 +146,23 @@ public class MessageRepository {
         }
     }
 
+    public boolean deleteByIdAndSender(int messageId, int senderId) {
+        Connection conn = null;
+        try {
+            conn = db.acquire();
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "DELETE FROM messages WHERE id = ? AND sender_id = ?")) {
+                ps.setInt(1, messageId);
+                ps.setInt(2, senderId);
+                return ps.executeUpdate() > 0;
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to delete message: " + messageId, e);
+        } finally {
+            db.release(conn);
+        }
+    }
+
     public int countUnread(int chatId, int recipientId) {
         String sql = "SELECT COUNT(*) FROM messages WHERE chat_id = ? AND sender_id != ? AND status != 'READ'";
         Connection conn = null;
