@@ -5,21 +5,7 @@ import com.nextalk.crypto.AesService;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
-/*
- * Бінарний формат пакету NexTalk:
- *
- *  Offset  Size  Field
- *  ------  ----  -----
- *  0       1     MAGIC = 0x4E ('N')
- *  1       1     TYPE  (PacketType.code)
- *  2       8     SESSION_ID (long, big-endian)
- *  10      4     BODY_LEN (int, big-endian)  ← довжина зашифрованого тіла (IV + ciphertext)
- *  14      2     HEADER_CRC16  (над байтами 0..13)
- *  ── тіло ──
- *  16      var   ENCRYPTED_BODY (IV 16B + ciphertext)
- *  ── кінець ──
- *  end-2   2     BODY_CRC16  (над байтами 16..16+BODY_LEN-1)
- */
+
 public class PacketBuilder {
 
     static final byte MAGIC = 0x4E;
@@ -36,7 +22,6 @@ public class PacketBuilder {
         byte[] encryptedBody = aes.encrypt(plainBody);
         int bodyLen = encryptedBody.length;
 
-        // header(16) + body(bodyLen) + bodyCrc(2)
         byte[] raw = new byte[HEADER_SIZE + bodyLen + 2];
         ByteBuffer buf = ByteBuffer.wrap(raw);
 

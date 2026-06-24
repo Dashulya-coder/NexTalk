@@ -4,8 +4,6 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 
-// Читає рівно один пакет з потоку: спочатку заголовок (16 байт),
-// витягує BODY_LEN, потім читає решту (body + 2 байти CRC тіла).
 public class PacketReader {
 
     private PacketReader() {}
@@ -19,7 +17,7 @@ public class PacketReader {
             throw new IOException("Invalid body length: " + bodyLen);
         }
 
-        byte[] rest = new byte[bodyLen + 2]; // body + bodyCrc
+        byte[] rest = new byte[bodyLen + 2];
         in.readFully(rest);
 
         byte[] raw = new byte[PacketBuilder.HEADER_SIZE + bodyLen + 2];

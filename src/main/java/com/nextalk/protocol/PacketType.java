@@ -2,7 +2,6 @@ package com.nextalk.protocol;
 
 public enum PacketType {
 
-    // Client → Server requests
     REGISTER(0x01),
     LOGIN(0x02),
     LOGOUT(0x03),
@@ -13,17 +12,16 @@ public enum PacketType {
     MSG_STATUS(0x08),
     DELETE_MSG(0x09),
 
-    // Admin-only requests
+
     ADMIN_BLOCK_USER(0x0A),
     ADMIN_GET_USERS(0x0B),
     ADMIN_STATS(0x0C),
 
-    // Server → Client pushes
+
     PUSH_MSG(0x10),
     PUSH_STATUS(0x11),
     PUSH_USER_STATUS(0x12),
 
-    // Server responses
     OK(0xFE),
     ERROR(0xFF);
 

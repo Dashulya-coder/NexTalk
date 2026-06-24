@@ -38,7 +38,7 @@ public class PacketParser {
 
         int expectedBodyCrc = Crc16.calculate(raw, PacketBuilder.HEADER_SIZE, bodyLen);
         int actualBodyCrc = ((raw[PacketBuilder.HEADER_SIZE + bodyLen] & 0xFF) << 8)
-                          |  (raw[PacketBuilder.HEADER_SIZE + bodyLen + 1] & 0xFF);
+                |  (raw[PacketBuilder.HEADER_SIZE + bodyLen + 1] & 0xFF);
         if (expectedBodyCrc != actualBodyCrc) {
             throw new IllegalArgumentException("Body CRC mismatch");
         }

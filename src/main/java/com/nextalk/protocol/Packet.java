@@ -1,10 +1,8 @@
 package com.nextalk.protocol;
 
-// Логічна одиниця обміну між клієнтом і сервером.
-// payload — JSON-рядок, структура якого залежить від type.
+
 public class Packet {
 
-    // session = 0 для REGISTER і LOGIN (клієнт ще не автентифікований)
     public static final long NO_SESSION = 0L;
 
     private final PacketType type;

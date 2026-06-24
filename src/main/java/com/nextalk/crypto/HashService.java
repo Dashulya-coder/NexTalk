@@ -8,7 +8,6 @@ public class HashService {
 
     private HashService() {}
 
-    // SHA-256 хеш паролю → hex-рядок (64 символи)
     public static String hashPassword(String password) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
