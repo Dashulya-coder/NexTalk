@@ -60,7 +60,7 @@ class ProtocolTest {
     void parse_invalidMagic_throwsException() throws Exception {
         Packet p = new Packet(PacketType.OK, 1L, "{}");
         byte[] raw = builder.build(p);
-        raw[0] = 0x00; // corrupt magic
+        raw[0] = 0x00;
         assertThrows(IllegalArgumentException.class, () -> parser.parse(raw));
     }
 
@@ -68,7 +68,7 @@ class ProtocolTest {
     void parse_corruptHeaderCrc_throwsException() throws Exception {
         Packet p = new Packet(PacketType.OK, 1L, "{}");
         byte[] raw = builder.build(p);
-        raw[14] ^= 0xFF; // flip header CRC
+        raw[14] ^= 0xFF;
         assertThrows(IllegalArgumentException.class, () -> parser.parse(raw));
     }
 
@@ -76,7 +76,7 @@ class ProtocolTest {
     void parse_corruptBodyCrc_throwsException() throws Exception {
         Packet p = new Packet(PacketType.OK, 1L, "{}");
         byte[] raw = builder.build(p);
-        raw[raw.length - 1] ^= 0xFF; // flip last byte of body CRC
+        raw[raw.length - 1] ^= 0xFF;
         assertThrows(IllegalArgumentException.class, () -> parser.parse(raw));
     }
 
@@ -85,7 +85,6 @@ class ProtocolTest {
         Packet p = new Packet(PacketType.SEND_MSG, 7L, "{\"text\":\"test\"}");
         byte[] raw = builder.build(p);
 
-        // simulates a stream with two back-to-back packets
         byte[] doubled = new byte[raw.length * 2];
         System.arraycopy(raw, 0, doubled, 0, raw.length);
         System.arraycopy(raw, 0, doubled, raw.length, raw.length);

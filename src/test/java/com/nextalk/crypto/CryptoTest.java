@@ -30,7 +30,6 @@ class CryptoTest {
         byte[] data = "same message".getBytes(StandardCharsets.UTF_8);
         byte[] enc1 = aes.encrypt(data);
         byte[] enc2 = aes.encrypt(data);
-        // IV is random, so ciphertexts must differ
         assertNotEquals(bytesToHex(enc1), bytesToHex(enc2));
     }
 
@@ -39,7 +38,6 @@ class CryptoTest {
         byte[] data = "test".getBytes(StandardCharsets.UTF_8);
         byte[] enc1 = aes.encrypt(data);
         byte[] enc2 = aes.encrypt(data);
-        // IVs (first 16 bytes) should differ
         String iv1 = bytesToHex(enc1).substring(0, 32);
         String iv2 = bytesToHex(enc2).substring(0, 32);
         assertNotEquals(iv1, iv2);
@@ -57,7 +55,7 @@ class CryptoTest {
 
     @Test
     void invalidKeyLength_throwsException() {
-        byte[] shortKey = new byte[16]; // 128-bit, not 256-bit
+        byte[] shortKey = new byte[16];
         assertThrows(IllegalArgumentException.class, () -> new AesService(shortKey));
     }
 
