@@ -16,6 +16,7 @@ public enum PacketType {
     ADMIN_BLOCK_USER(0x0A),
     ADMIN_GET_USERS(0x0B),
     ADMIN_STATS(0x0C),
+    ADMIN_UNBLOCK_USER(0x0D),
 
 
     PUSH_MSG(0x10),

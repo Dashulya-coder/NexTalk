@@ -128,8 +128,9 @@ public class LoginView {
                         long sessionId = ((Number) body.get("sessionId")).longValue();
                         int userId     = ((Number) body.get("userId")).intValue();
                         String nick    = (String) body.get("nickname");
+                        String role    = (String) body.getOrDefault("role", "USER");
                         client.setSessionId(sessionId);
-                        Platform.runLater(() -> MainApp.showChat(sessionId, userId, nick));
+                        Platform.runLater(() -> MainApp.showChat(sessionId, userId, nick, role));
                     }
                 } else {
                     String error = (String) body.getOrDefault("error", "Помилка");

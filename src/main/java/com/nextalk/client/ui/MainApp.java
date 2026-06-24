@@ -24,8 +24,8 @@ public class MainApp extends Application {
         stage.sizeToScene();
     }
 
-    public static void showChat(long sessionId, int userId, String nickname) {
-        stage.setScene(new ChatView(client, sessionId, userId, nickname).buildScene());
+    public static void showChat(long sessionId, int userId, String nickname, String role) {
+        stage.setScene(new ChatView(client, sessionId, userId, nickname, role).buildScene());
         stage.sizeToScene();
     }
 

@@ -44,9 +44,10 @@ public class RequestDispatcher {
                 case SEARCH_USER -> { requireAuth(request); yield handleSearchUser(request); }
                 case MSG_STATUS  -> { requireAuth(request); yield handleMsgStatus(request); }
                 case DELETE_MSG  -> { requireAuth(request); yield handleDeleteMsg(request, handler); }
-                case ADMIN_BLOCK_USER -> { requireAdmin(request); yield handleAdminBlock(request); }
-                case ADMIN_GET_USERS  -> { requireAdmin(request); yield handleAdminGetUsers(request); }
-                case ADMIN_STATS      -> { requireAdmin(request); yield handleAdminStats(request); }
+                case ADMIN_BLOCK_USER   -> { requireAdmin(request); yield handleAdminBlock(request, true); }
+                case ADMIN_UNBLOCK_USER -> { requireAdmin(request); yield handleAdminBlock(request, false); }
+                case ADMIN_GET_USERS    -> { requireAdmin(request); yield handleAdminGetUsers(request); }
+                case ADMIN_STATS        -> { requireAdmin(request); yield handleAdminStats(request); }
                 default -> error(request.getSessionId(), "Unsupported packet type");
             };
         } catch (ServiceException e) {
@@ -140,9 +141,10 @@ public class RequestDispatcher {
         return ok(req.getSessionId(), Map.of());
     }
 
-    private Packet handleAdminBlock(Packet req) throws Exception {
+    private Packet handleAdminBlock(Packet req, boolean block) throws Exception {
         int userId = intVal(json(req), "userId");
-        userService.blockUser(userId);
+        if (block) userService.blockUser(userId);
+        else       userService.unblockUser(userId);
         return ok(req.getSessionId(), Map.of());
     }
 

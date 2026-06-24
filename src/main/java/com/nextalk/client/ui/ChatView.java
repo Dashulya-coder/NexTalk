@@ -27,6 +27,7 @@ public class ChatView {
     private final long sessionId;
     private final int userId;
     private final String nickname;
+    private final boolean isAdmin;
 
     private VBox chatListBox;
     private VBox messageBox;
@@ -39,11 +40,12 @@ public class ChatView {
     private int currentPartnerId = -1;
     private final List<Map<String, Object>> chats = new ArrayList<>();
 
-    public ChatView(ChatClient client, long sessionId, int userId, String nickname) {
+    public ChatView(ChatClient client, long sessionId, int userId, String nickname, String role) {
         this.client    = client;
         this.sessionId = sessionId;
         this.userId    = userId;
         this.nickname  = nickname;
+        this.isAdmin   = "ADMIN".equals(role);
     }
 
     public Scene buildScene() {
@@ -79,7 +81,14 @@ public class ChatView {
         logoutBtn.getStyleClass().add("icon-button");
         logoutBtn.setOnAction(e -> handleLogout());
 
-        header.getChildren().addAll(userLabel, spacer, logoutBtn);
+        if (isAdmin) {
+            Button adminBtn = new Button("⚙");
+            adminBtn.getStyleClass().add("icon-button");
+            adminBtn.setOnAction(e -> new AdminView(client, sessionId).show());
+            header.getChildren().addAll(userLabel, spacer, adminBtn, logoutBtn);
+        } else {
+            header.getChildren().addAll(userLabel, spacer, logoutBtn);
+        }
 
         TextField searchField = new TextField();
         searchField.setPromptText("Пошук користувача...");
