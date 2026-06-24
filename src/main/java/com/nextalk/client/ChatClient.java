@@ -32,6 +32,8 @@ public class ChatClient {
     private volatile boolean connected = false;
     private volatile long sessionId = Packet.NO_SESSION;
 
+    private volatile Runnable onDisconnectListener;
+    private ReconnectManager reconnectManager;
     private Thread listenerThread;
 
     public ChatClient() {
@@ -41,14 +43,21 @@ public class ChatClient {
         this.pushDispatcher = new PacketDispatcher();
     }
 
-    public void connect() throws IOException {
+    public synchronized void connect() throws IOException {
+        if (connected) return;
         socket = new Socket(HOST, PORT);
         out = new DataOutputStream(socket.getOutputStream());
         connected = true;
-        listenerThread = new Thread(new IncomingListener(socket, parser, responseQueue, pushDispatcher, this),
+        listenerThread = new Thread(
+                new IncomingListener(socket, parser, responseQueue, pushDispatcher, this),
                 "incoming-listener");
         listenerThread.setDaemon(true);
         listenerThread.start();
+
+        if (reconnectManager == null) {
+            reconnectManager = new ReconnectManager(this);
+            reconnectManager.start();
+        }
     }
 
     public synchronized Packet sendAndReceive(Packet packet) throws IOException, InterruptedException {
@@ -72,16 +81,26 @@ public class ChatClient {
     public void disconnect() {
         connected = false;
         sessionId = Packet.NO_SESSION;
+        if (reconnectManager != null) {
+            reconnectManager.stop();
+            reconnectManager = null;
+        }
         try { if (socket != null) socket.close(); } catch (IOException ignored) {}
     }
 
     void onDisconnect() {
         connected = false;
+        Runnable listener = onDisconnectListener;
+        if (listener != null) listener.run();
     }
 
-    public boolean isConnected()       { return connected; }
-    public long getSessionId()          { return sessionId; }
-    public void setSessionId(long id)   { this.sessionId = id; }
+    public void setOnDisconnect(Runnable listener) {
+        this.onDisconnectListener = listener;
+    }
+
+    public boolean isConnected()              { return connected; }
+    public long getSessionId()                { return sessionId; }
+    public void setSessionId(long id)         { this.sessionId = id; }
     public PacketDispatcher getPushDispatcher() { return pushDispatcher; }
 
     public boolean isOk(Packet response) {

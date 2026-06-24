@@ -56,6 +56,7 @@ public class ChatView {
         Scene scene = new Scene(root, 900, 620);
         scene.getStylesheets().add(getClass().getResource("/styles.css").toExternalForm());
 
+        client.setOnDisconnect(() -> Platform.runLater(MainApp::showLogin));
         registerPushListeners();
         loadChats();
 
@@ -427,6 +428,7 @@ public class ChatView {
             try {
                 client.sendAndReceive(new Packet(PacketType.LOGOUT, sessionId, "{}"));
             } catch (Exception ignored) {}
+            client.setOnDisconnect(null);
             client.disconnect();
             Platform.runLater(MainApp::showLogin);
         });
