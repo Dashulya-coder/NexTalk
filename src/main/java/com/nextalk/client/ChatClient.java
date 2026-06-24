@@ -16,12 +16,14 @@ import java.util.concurrent.TimeUnit;
 
 public class ChatClient {
 
-    public static final String HOST = "localhost";
-    public static final int PORT = 8080;
+    public static final String DEFAULT_HOST = "localhost";
+    public static final int DEFAULT_PORT = 8080;
     public static final byte[] AES_KEY =
             "NexTalkServer-AES256Key-32bytes!".getBytes(StandardCharsets.UTF_8);
     private static final int RESPONSE_TIMEOUT_SEC = 10;
 
+    private final String host;
+    private final int port;
     private final PacketBuilder builder;
     private final PacketParser parser;
     private final PacketDispatcher pushDispatcher;
@@ -37,6 +39,12 @@ public class ChatClient {
     private Thread listenerThread;
 
     public ChatClient() {
+        this(DEFAULT_HOST, DEFAULT_PORT);
+    }
+
+    public ChatClient(String host, int port) {
+        this.host = host;
+        this.port = port;
         AesService aes = new AesService(AES_KEY);
         this.builder = new PacketBuilder(aes);
         this.parser  = new PacketParser(aes);
@@ -45,7 +53,7 @@ public class ChatClient {
 
     public synchronized void connect() throws IOException {
         if (connected) return;
-        socket = new Socket(HOST, PORT);
+        socket = new Socket(host, port);
         out = new DataOutputStream(socket.getOutputStream());
         connected = true;
         listenerThread = new Thread(

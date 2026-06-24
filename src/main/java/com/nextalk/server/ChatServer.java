@@ -23,6 +23,7 @@ public class ChatServer {
     public static final byte[] AES_KEY =
             "NexTalkServer-AES256Key-32bytes!".getBytes(StandardCharsets.UTF_8);
 
+    private final int port;
     private final PacketBuilder builder;
     private final PacketParser parser;
     private final SessionManager sessions;
@@ -34,10 +35,15 @@ public class ChatServer {
     private Thread acceptThread;
 
     public ChatServer(DatabaseManager db) {
+        this(db, PORT);
+    }
+
+    public ChatServer(DatabaseManager db, int port) {
+        this.port = port;
         AesService aes = new AesService(AES_KEY);
-        this.builder  = new PacketBuilder(aes);
-        this.parser   = new PacketParser(aes);
-        this.sessions = new SessionManager();
+        this.builder   = new PacketBuilder(aes);
+        this.parser    = new PacketParser(aes);
+        this.sessions  = new SessionManager();
 
         UserRepository    userRepo = new UserRepository(db);
         MessageRepository msgRepo  = new MessageRepository(db);
@@ -53,13 +59,13 @@ public class ChatServer {
     public void start() throws IOException {
         serverSocket = new ServerSocket();
         serverSocket.setReuseAddress(true);
-        serverSocket.bind(new InetSocketAddress(PORT));
+        serverSocket.bind(new InetSocketAddress(port));
         clientPool   = Executors.newCachedThreadPool();
         running      = true;
         acceptThread = new Thread(this::acceptLoop, "accept-thread");
         acceptThread.setDaemon(true);
         acceptThread.start();
-        System.out.println("[Server] listening on port " + PORT);
+        System.out.println("[Server] listening on port " + port);
     }
 
     private void acceptLoop() {
